@@ -1,0 +1,4 @@
+model,pgd20_%,autoattack_%,transfer_%,cw_fooled_%,cw_median_L2,cw_acc_at_L2_0.5_%
+Baseline,0.0,0.0,-,error,error,error
+Defense A (fast),15.6,12.1,58.1,error,error,error
+Defense A (PGD),40.8,37.8,69.6,error,error,error
