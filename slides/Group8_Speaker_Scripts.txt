@@ -1,0 +1,86 @@
+GROUP 8 – FINAL PRESENTATION SCRIPT (8 min talk + 2 min demo video = 10:00)
+Penalty: -1 point per minute over. Each person ~250-280 words = 2:00 at a calm pace.
+Rubric: Oral delivery 2 | What & why 2 | How & challenges 2 | Results & limitations 2 | Demo video 2
+
+TIMING PLAN
+  0:00-2:00  Syam       slides 1-3   What + Why (problem & motivation)
+  2:00-4:00  Uma        slides 4-6   How: design, attacks, Defense A
+  4:00-6:00  Sushmitha  slides 7-8   How: Defense B + challenges
+  6:00-8:00  Hemasri    slides 9-11  Results + limitations + conclusion
+  8:00-10:00 Demo video slide 12 (2:00 screen recording, no one talks)
+
+TIPS: rehearse with a timer; each person clicks their own slides; hand off by name (already in the script).
+
+======================================================================
+SLIDE 1  |  SYAM, 0:00 to 0:15  (39 words)
+======================================================================
+Good morning, everyone. We are Group 8: I'm Syam, with Uma, Sushmitha and Hemasri. Our project is adversarial robustness evaluation. We take a pretrained image classifier, attack it, build two defenses, and benchmark each defense against the undefended baseline.
+
+======================================================================
+SLIDE 2  |  SYAM, 0:15 to 1:00  (111 words)
+======================================================================
+So, what is the problem? A deep learning model can be fooled by an adversarial example: an image with a tiny, carefully computed change. These six images are from our own run: originals on top, attacked versions below. To us they look the same, but the model now gives a completely different answer.
+Our question was: when you attack a real pretrained model, which defenses actually protect it, and which ones only look like they do? To answer that we set four goals. Measure how badly the model breaks. Build two different defenses. Attack each defense with an attacker who knows about it. And confirm the numbers with a standard benchmark.
+
+======================================================================
+SLIDE 3  |  SYAM, 1:00 to 2:00  (119 words)
+======================================================================
+Why did we choose this project? In security terms this is tampering: the attacker changes the input, and that breaks the integrity of the output. Nothing crashes and nothing is stolen. The system just gives the wrong answer, quietly. And the attacker only needs control of the input. No password, no server access.
+The table shows that this is not only a lab problem: stickers on a stop sign, printed glasses that fool face recognition, and small edits that get malware past a machine-learning detector.
+We chose it because machine learning is now inside security systems, and many published defenses were later shown to be broken. We wanted to test that ourselves. Uma will explain how we built it.
+
+======================================================================
+SLIDE 4  |  UMA, 2:00 to 2:40  (92 words)
+======================================================================
+Thanks, Syam. Here is our design. We used a pretrained ResNet-20 trained on CIFAR-10: small 32 by 32 color images in ten classes. It is 92.6 percent accurate. Everything is written in PyTorch and runs on a free Colab GPU.
+The threat model is white-box: the attacker knows the model and its weights, and can change each pixel by at most 8 out of 255, which you cannot see. Every model goes through the same pipeline and the same scoring code on the same 10,000 test images, so every comparison is fair.
+
+======================================================================
+SLIDE 5  |  UMA, 2:40 to 3:15  (76 words)
+======================================================================
+We used the two standard attacks. FGSM takes one step. PGD takes twenty small steps and stays inside the budget, so it is much stronger.
+This ship is a real image from our run. The model was sure it was a ship. After adding this noise, shown amplified, it says car. Over the whole test set, accuracy drops from 92.6 percent to 14.9 under FGSM, and to zero under PGD. Every single image can be broken.
+
+======================================================================
+SLIDE 6  |  UMA, 3:15 to 4:00  (83 words)
+======================================================================
+Defense A is adversarial training. During training we attack every batch first, and the model learns from the attacked images. We trained two versions.
+PGD training is the green line. It took 30 epochs, about 26 minutes, and ends at 70.6 percent on normal images and 40.4 percent under attack. So we pay 22 points of normal accuracy to go from zero to forty.
+The fast FGSM version, the red line, collapsed to zero after the first epoch. Sushmitha will explain that challenge.
+
+======================================================================
+SLIDE 7  |  SUSHMITHA, 4:00 to 5:05  (130 words)
+======================================================================
+Defense B takes a different approach. Instead of retraining, we put a filter in front of the model: JPEG compression, or reducing the bit depth of the pixels. The idea is that the filter washes out the attack noise.
+Against an attacker who ignores the filter, JPEG at quality 75 looks great: 49 percent. But that is misleading. JPEG has no useful gradient, so the attack simply cannot see through it. This is called gradient masking.
+One new concept here is BPDA, Backward Pass Differentiable Approximation. The attacker runs the real filter going forward, but treats it as if it does nothing when computing the gradient. With BPDA, accuracy drops to 1.5 percent. A stronger JPEG never gets above 11 percent, and bit depth fails even against the simple attacker.
+
+======================================================================
+SLIDE 8  |  SUSHMITHA, 5:05 to 6:00  (134 words)
+======================================================================
+We also had several challenges. First, the CIFAR-10 download from the official server ran at about 50 kilobytes a second on Colab, so we switched to the Hugging Face copy of the same dataset.
+Second, the fast training showed catastrophic overfitting: robustness looked fine, then dropped to zero. If we had only looked at the final model, we would have reported zero. We caught it by testing robustness after every epoch and keeping the best checkpoint.
+Third, Colab sessions reset and lost our files, so we made one self-contained notebook that saves results after every model.
+Fourth, the Carlini-Wagner attack failed with a library error, so we used AutoAttack as our strong check instead. Each of these cost us time, but each one made the final results more trustworthy. Hemasri will show the results.
+
+======================================================================
+SLIDE 9  |  HEMASRI, 6:00 to 6:35  (78 words)
+======================================================================
+Here are the main results on all 10,000 test images. The baseline goes to zero under PGD. Fast training keeps 15 percent, and PGD training keeps 40.4 percent. JPEG looks like 49 percent, but under BPDA it is 1.5. Bit depth gives nothing. The FGSM column shows the same pattern with the weaker attack. So the clear message from this table is: only PGD adversarial training survives a real attack, and it is the defense we would recommend.
+
+======================================================================
+SLIDE 10  |  HEMASRI, 6:35 to 7:15  (105 words)
+======================================================================
+We checked these numbers in two ways. First, the epsilon sweep on the left: we made the attacker weaker and stronger. The baseline breaks even at 2 out of 255, while the PGD-trained model loses accuracy gradually.
+Second, AutoAttack, the standard benchmark, which runs four attacks and keeps the worst result. For the PGD model it gives 37.8 percent, only 3 points below PGD, so the robustness is real and not gradient masking. We also tried a transfer attack, made on the baseline and then sent to our models. It does much worse, 69.6 percent, so an attacker without our model is far less dangerous.
+
+======================================================================
+SLIDE 11  |  HEMASRI, 7:15 to 8:00  (95 words)
+======================================================================
+To conclude: an invisible change takes the model from 92.6 percent to zero. Adversarial training is the only defense that holds, and input filters only hide the weak spot.
+Our project has limitations. We used a small model on small images, and only one dataset, CIFAR-10. We tested one type of attack, mainly at one budget. The robust model loses 22 points on normal images and trains about five times slower. The C&W attack is unfinished, and we did not test physical attacks. Next steps are TRADES training and larger models. Now, our demo video.
+
+======================================================================
+SLIDE 12  |  DEMO VIDEO, 8:00 to 10:00  (10 words)
+======================================================================
+Play the 2-minute screen recording. No one talks over it.

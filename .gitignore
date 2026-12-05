@@ -8,3 +8,5 @@ checkpoints/
 *.ckpt
 .DS_Store
 .venv/
+*.zip
+!midterm/group8_code.zip

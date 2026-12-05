@@ -1,0 +1,6 @@
+model,clean_%,fgsm_%,pgd20_%,bpda_%
+Baseline,92.6,14.9,0.0,-
+Defense A (fast),60.1,27.9,15.4,-
+Defense A (PGD),70.6,44.3,40.4,-
+Defense B: JPEG q=75,81.1,37.5,49.4,1.5
+Defense B: 4-bit,89.3,16.3,0.0,0.0
