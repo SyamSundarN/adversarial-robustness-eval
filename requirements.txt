@@ -1,8 +1,7 @@
-torch
-torchvision
-torchattacks
+torch>=2.0
+torchvision>=0.15
 numpy
-pandas
+pillow
 matplotlib
-tqdm
-git+https://github.com/fra31/auto-attack
+datasets
+torchattacks
