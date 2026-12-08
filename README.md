@@ -22,6 +22,8 @@ looks strong (49.4%) but falls to 1.5% under the BPDA attack, which makes it a c
 | Defense B: JPEG q = 75 | 81.1% | 37.5% | 49.4% | 1.5% |
 | Defense B: 4-bit depth | 89.3% | 16.3% | 0.0% | 0.0% |
 
+Results for the two adversarially trained models vary slightly from run to run (within about 2 points), because training is random. The baseline and filter results are the same every run, and all four claims pass every time.
+
 Robustness checks (1,000 test images):
 
 | Model | PGD-20 | AutoAttack | Transfer attack |
