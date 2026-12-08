@@ -1,0 +1,2 @@
+model,clean_%,fgsm_%,pgd20_%
+Baseline ResNet-20,92.6,14.9,0.0
